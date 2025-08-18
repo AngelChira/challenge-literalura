@@ -175,11 +175,108 @@ public class Principal {
     }
 
     private void listarAutoresVivosEnUnDeterminadoAnio() {
-        System.out.println("listarAutoresVivosEnUnDeterminadoAnio");
+        int anio;
+        do {
+            System.out.println("Ingrese un determinador año:");
+            try {
+                anio = sc.nextInt();
+                if (anio > 0) {
+                    break;
+                } else {
+                    System.out.println("Error al ingresar un año.");
+                }
+            } catch (Exception e) {
+                System.out.println("Error al ingresar un año.");
+                sc.next();
+            }
+        } while (true);
+
+        List<Autor> autoresVivosEnUnDeterminadoAnio = autorRepositorio.findAutoresVivosEnAnio(anio);
+
+        if(autoresVivosEnUnDeterminadoAnio.isEmpty()) {
+            System.out.println("No se encontraron autores vivos en ese año.");
+        } else {
+            autoresVivosEnUnDeterminadoAnio.forEach(autor -> {
+                System.out.println("\n----------------- AUTOR ------------------");
+                System.out.println("Nombre: " + autor.getNombre());
+                System.out.println("Año nacimiento: " + autor.getAnioNacimiento());
+                System.out.println("Año fallecimiento: " + autor.getAnioFallecimiento());
+
+                // Obtener la lista de libros del autor
+                List<Libro> libros = autor.getLibros();
+
+                if (libros == null || libros.isEmpty()) {
+                    System.out.println("Libros: []");
+                } else {
+                    // Crear cadena con los títulos de los libros
+                    String listaLibros = libros.stream()
+                            .map(Libro::getTitulo)
+                            .collect(Collectors.joining(", "));
+
+                    System.out.println("Libros: [" + listaLibros + "]");
+                }
+
+                System.out.println("-------------------------------------------");
+            });
+        }
+
     }
 
     private void listarLibrosPorIdioma() {
-        System.out.println("listarLibrosPorIdioma");
+        String menuOpcionesIdioma = """
+                    1 - Español 
+                    2 - Inglés
+                    3 - Francés
+                    4 - Portugués
+                    Ingrese una opción:""";
+        byte idioma;
+        String idiomaABuscar ="";
+        do {
+            System.out.println(menuOpcionesIdioma);
+            try {
+                idioma = sc.nextByte();
+                if (idioma > 0 && idioma <= 4) {
+                    break;
+                } else {
+                    System.out.println("Ingrese una opcion correcta.");
+                }
+            } catch (Exception e) {
+                System.out.println("Ingrese una opcion correcta.");
+                sc.next();
+            }
+        } while (true);
+        System.out.println("----------------------------");
+        switch (idioma) {
+            case 1:
+                idiomaABuscar = "es";
+                break;
+            case 2:
+                idiomaABuscar = "en";
+                break;
+            case 3:
+                idiomaABuscar = "fr";
+                break;
+            case 4:
+                idiomaABuscar = "pt";
+                break;
+        }
+
+        List<Autor> autoresPorIdiomaDelLibro = autorRepositorio.obtenerLibrosPorIdioma(idiomaABuscar);
+
+        if (autoresPorIdiomaDelLibro.isEmpty()) {
+            System.out.println("No hay libros con ese idioma.");
+            return;
+        }
+        autoresPorIdiomaDelLibro.forEach(autor -> {
+            autor.getLibros().forEach(libro -> {
+                System.out.println("----------------- LIBRO ------------------");
+                System.out.println("    Título: " + libro.getTitulo());
+                System.out.println("    Autor: " + autor.getNombre());
+                System.out.println("    Idioma: " + libro.getIdioma());
+                System.out.println("    Numero de Descargas: " + libro.getCantidadDescargas());
+                System.out.println("-------------------------------------------\n");
+            });
+        });
     }
 
 }

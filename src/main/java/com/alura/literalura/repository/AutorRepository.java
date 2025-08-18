@@ -11,9 +11,10 @@ import java.util.Optional;
 public interface AutorRepository extends JpaRepository<Autor, Long> {
     Optional<Autor> findByNombreContainingIgnoreCase(String nombre);
 
-    @Query("SELECT l FROM Autor a JOIN a.libros l WHERE l.idioma = :idioma")
-    List<Libro> obtenerLibrosPorIdioma(String idioma);
-
     @Query("SELECT DISTINCT a FROM Autor a WHERE a.anioNacimiento <= :anio AND (a.anioFallecimiento >= :anio OR a.anioFallecimiento IS NULL)")
     List<Autor> findAutoresVivosEnAnio(Integer anio);
+
+    @Query("SELECT a FROM Autor a JOIN a.libros l WHERE l.idioma = :idioma")
+    List<Autor> obtenerLibrosPorIdioma(String idioma);
+
 }
